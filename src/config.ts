@@ -122,13 +122,6 @@ export const providerConfigs = {
         adaptiveThinking: false,
       },
       {
-        id: "claude-sonnet-4-5-20250929",
-        displayName: "claude-sonnet-4-5",
-        contextWindow: 200_000,
-        temperature: defaultTemperature,
-        adaptiveThinking: false,
-      },
-      {
         id: "claude-haiku-4-5-20251001",
         displayName: "claude-haiku-4-5",
         contextWindow: 200_000,
@@ -289,6 +282,12 @@ export const providerConfigs = {
     /** @link https://platform.openai.com/docs/models */
     models: [
       {
+        id: "gpt-6.3-astra",
+        displayName: "gpt-6.3-astra",
+        contextWindow: 1_050_000,
+        temperature: 1,
+      },
+      {
         id: "gpt-6.2-astra",
         displayName: "gpt-6.2-astra",
         contextWindow: 1_050_000,
@@ -403,30 +402,6 @@ export const providerConfigs = {
         temperature: 1,
       },
       {
-        id: "gpt-5",
-        displayName: "gpt-5",
-        contextWindow: 400_000,
-        temperature: 1,
-      },
-      {
-        id: "gpt-5-pro-2025-10-06",
-        displayName: "gpt-5-pro",
-        contextWindow: 400_000,
-        temperature: 1,
-      },
-      {
-        id: "gpt-5-mini",
-        displayName: "gpt-5-mini",
-        contextWindow: 400_000,
-        temperature: 1,
-      },
-      {
-        id: "gpt-5-nano",
-        displayName: "gpt-5-nano",
-        contextWindow: 400_000,
-        temperature: 1,
-      },
-      {
         id: "gpt-4.1",
         displayName: "gpt-4.1",
         contextWindow: 1_047_576,
@@ -442,18 +417,6 @@ export const providerConfigs = {
         id: "gpt-4o-mini",
         displayName: "gpt-4o-mini",
         contextWindow: 128_000,
-        temperature: defaultTemperature,
-      },
-      {
-        id: "o3",
-        displayName: "o3",
-        contextWindow: 200_000,
-        temperature: defaultTemperature,
-      },
-      {
-        id: "o3-pro",
-        displayName: "o3-pro",
-        contextWindow: 200_000,
         temperature: defaultTemperature,
       },
     ],
