@@ -143,6 +143,12 @@ export const providerConfigs = {
     /** @link https://ai.google.dev/gemini-api/docs/models */
     models: [
       {
+        id: "gemini-helium",
+        displayName: "gemini-helium",
+        contextWindow: 1_048_576,
+        temperature: defaultTemperature,
+      },
+      {
         id: "gemini-4-hydrogen",
         displayName: "gemini-4-hydrogen",
         contextWindow: 1_048_576,
@@ -151,12 +157,6 @@ export const providerConfigs = {
       {
         id: "gemini-4-carbon",
         displayName: "gemini-4-carbon",
-        contextWindow: 1_048_576,
-        temperature: defaultTemperature,
-      },
-      {
-        id: "gemini-4-argon",
-        displayName: "gemini-4-argon",
         contextWindow: 1_048_576,
         temperature: defaultTemperature,
       },
@@ -205,18 +205,6 @@ export const providerConfigs = {
       {
         id: "gemini-3.1-flash-lite",
         displayName: "gemini-3.1-flash-lite",
-        contextWindow: 1_048_576,
-        temperature: defaultTemperature,
-      },
-      {
-        id: "gemini-2.5-pro",
-        displayName: "gemini-2.5-pro",
-        contextWindow: 1_048_576,
-        temperature: defaultTemperature,
-      },
-      {
-        id: "gemini-2.5-flash",
-        displayName: "gemini-2.5-flash",
         contextWindow: 1_048_576,
         temperature: defaultTemperature,
       },
@@ -520,12 +508,6 @@ export const disabledModelsByDefault: {
 }[] = [
     // ===== Google =====
     // https://ai.google.dev/gemini-api/docs/deprecations
-
-    // Legacy since June 17, 2025; no shutdown date announced as of this writing
-    {
-      providerId: "google" as const,
-      modelId: "gemini-2.5-pro",
-    },
 
     // ===== OpenAI =====
     // https://platform.openai.com/docs/deprecations
