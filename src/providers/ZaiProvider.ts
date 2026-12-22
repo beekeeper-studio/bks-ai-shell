@@ -1,5 +1,5 @@
 import type { AvailableProviders, ModelInfo } from "@/config";
-import { providerConfigs } from "@/config";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 import { BaseProvider } from "@/providers/BaseProvider";
 import { createZhipu } from "zhipu-ai-provider";
 
@@ -22,7 +22,6 @@ export class ZaiProvider extends BaseProvider {
   }
 
   async listModels(): Promise<ModelInfo[]> {
-    // @ts-expect-error
-    return providerConfigs.zai.models;
+    return useModelCatalogStore().modelsFor("zai");
   }
 }

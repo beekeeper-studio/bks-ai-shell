@@ -1,5 +1,5 @@
 import type { AvailableProviders, ModelInfo } from "@/config";
-import { providerConfigs } from "@/config";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 import { BaseProvider } from "@/providers/BaseProvider";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import type { ProviderOptions } from "@ai-sdk/provider-utils";
@@ -21,9 +21,9 @@ export class AnthropicProvider extends BaseProvider {
   }
 
   getProviderOptions(modelId: string): ProviderOptions | undefined {
-    const model = providerConfigs.anthropic.models.find((m) => m.id === modelId);
+    const model = useModelCatalogStore().find("anthropic", modelId);
 
-    if (!model?.adaptiveThinking) {
+    if (model?.thinking !== "adaptive") {
       return undefined;
     }
 
@@ -38,7 +38,6 @@ export class AnthropicProvider extends BaseProvider {
   }
 
   async listModels(): Promise<ModelInfo[]> {
-    // @ts-expect-error
-    return providerConfigs.anthropic.models;
+    return useModelCatalogStore().modelsFor("anthropic");
   }
 }

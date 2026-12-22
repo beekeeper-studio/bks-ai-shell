@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22T18:00:00Z",
+  "providers": {
+    "anthropic": {
+      "models": [
+        {
+          "id": "claude-fable-5-2",
+          "displayName": "claude-fable-5-2",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "displayName": "claude-haiku-5-5",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "displayName": "claude-sonnet-5-5",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-opus-5-5",
+          "displayName": "claude-opus-5-5",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-fable-5-1",
+          "displayName": "claude-fable-5-1",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-fable-5",
+          "displayName": "claude-fable-5",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-opus-5",
+          "displayName": "claude-opus-5",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-sonnet-5",
+          "displayName": "claude-sonnet-5",
+          "contextWindow": 1000000,
+          "temperature": 1,
+          "thinking": "adaptive"
+        },
+        {
+          "id": "claude-opus-4-8",
+          "displayName": "claude-opus-4-8",
+          "contextWindow": 1000000,
+          "temperature": 1
+        },
+        {
+          "id": "claude-opus-4-7",
+          "displayName": "claude-opus-4-7",
+          "contextWindow": 1000000,
+          "temperature": 1
+        },
+        {
+          "id": "claude-sonnet-4-6",
+          "displayName": "claude-sonnet-4-6",
+          "contextWindow": 1000000,
+          "temperature": 0.7
+        },
+        {
+          "id": "claude-opus-4-6",
+          "displayName": "claude-opus-4-6",
+          "contextWindow": 1000000,
+          "temperature": 0.7
+        },
+        {
+          "id": "claude-opus-4-5-20251101",
+          "displayName": "claude-opus-4-5",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "claude-sonnet-4-5-20250929",
+          "displayName": "claude-sonnet-4-5",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "claude-haiku-4-5-20251001",
+          "displayName": "claude-haiku-4-5",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        }
+      ]
+    },
+    "google": {
+      "models": [
+        {
+          "id": "gemini-4-hydrogen",
+          "displayName": "gemini-4-hydrogen",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-4-carbon",
+          "displayName": "gemini-4-carbon",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-4-argon",
+          "displayName": "gemini-4-argon",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "displayName": "gemini-3.8-flash",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.7-flash",
+          "displayName": "gemini-3.7-flash",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.6-flash",
+          "displayName": "gemini-3.6-flash",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.5-flash",
+          "displayName": "gemini-3.5-flash",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.5-flash-lite",
+          "displayName": "gemini-3.5-flash-lite",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.1-pro-preview",
+          "displayName": "gemini-3.1-pro-preview",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3-flash-preview",
+          "displayName": "gemini-3-flash-preview",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-3.1-flash-lite",
+          "displayName": "gemini-3.1-flash-lite",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-2.5-pro",
+          "displayName": "gemini-2.5-pro",
+          "contextWindow": 1048576,
+          "temperature": 0.7,
+          "status": "deprecated"
+        },
+        {
+          "id": "gemini-2.5-flash",
+          "displayName": "gemini-2.5-flash",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gemini-2.5-flash-lite",
+          "displayName": "gemini-2.5-flash-lite",
+          "contextWindow": 1048576,
+          "temperature": 0.7
+        }
+      ]
+    },
+    "zai": {
+      "models": [
+        {
+          "id": "glm-5.2",
+          "displayName": "glm-5.2",
+          "contextWindow": 1000000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-5.1",
+          "displayName": "glm-5.1",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-5",
+          "displayName": "glm-5",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-5-turbo",
+          "displayName": "glm-5-turbo",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-4.7",
+          "displayName": "glm-4.7",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-4.7-flashx",
+          "displayName": "glm-4.7-flashx",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-4.7-flash",
+          "displayName": "glm-4.7-flash",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "glm-4.5-air",
+          "displayName": "glm-4.5-air",
+          "contextWindow": 128000,
+          "temperature": 0.7
+        }
+      ]
+    },
+    "openai": {
+      "models": [
+        {
+          "id": "gpt-6.2-astra",
+          "displayName": "gpt-6.2-astra",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "displayName": "gpt-6.2-sol",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "displayName": "gpt-6.1-sol",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "displayName": "gpt-6.1-terra",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-6-astra",
+          "displayName": "gpt-6-astra",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-6-sol",
+          "displayName": "gpt-6-sol",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-6-luna",
+          "displayName": "gpt-6-luna",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.6-sol",
+          "displayName": "gpt-5.6-sol",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.6-terra",
+          "displayName": "gpt-5.6-terra",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.6-luna",
+          "displayName": "gpt-5.6-luna",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.5-pro",
+          "displayName": "gpt-5.5-pro",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.5",
+          "displayName": "gpt-5.5",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.4-pro",
+          "displayName": "gpt-5.4-pro",
+          "contextWindow": 1050000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.4",
+          "displayName": "gpt-5.4",
+          "contextWindow": 1000000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.4-mini",
+          "displayName": "gpt-5.4-mini",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.4-nano",
+          "displayName": "gpt-5.4-nano",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.2-pro-2025-12-11",
+          "displayName": "gpt-5.2-pro",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.2-2025-12-11",
+          "displayName": "gpt-5.2",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5.1",
+          "displayName": "gpt-5.1",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5",
+          "displayName": "gpt-5",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5-pro-2025-10-06",
+          "displayName": "gpt-5-pro",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5-mini",
+          "displayName": "gpt-5-mini",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-5-nano",
+          "displayName": "gpt-5-nano",
+          "contextWindow": 400000,
+          "temperature": 1
+        },
+        {
+          "id": "gpt-4.1",
+          "displayName": "gpt-4.1",
+          "contextWindow": 1047576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gpt-4.1-mini",
+          "displayName": "gpt-4.1-mini",
+          "contextWindow": 1047576,
+          "temperature": 0.7
+        },
+        {
+          "id": "gpt-4o-mini",
+          "displayName": "gpt-4o-mini",
+          "contextWindow": 128000,
+          "temperature": 0.7
+        },
+        {
+          "id": "o3",
+          "displayName": "o3",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        },
+        {
+          "id": "o3-pro",
+          "displayName": "o3-pro",
+          "contextWindow": 200000,
+          "temperature": 0.7
+        }
+      ]
+    },
+    "deepseek": {
+      "models": [
+        {
+          "id": "deepseek-v4-flash",
+          "displayName": "deepseek-v4-flash",
+          "contextWindow": 1000000,
+          "temperature": 0.7
+        },
+        {
+          "id": "deepseek-v4-pro",
+          "displayName": "deepseek-v4-pro",
+          "contextWindow": 1000000,
+          "temperature": 0.7
+        }
+      ]
+    }
+  }
+}

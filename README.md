@@ -27,6 +27,13 @@ pnpm dev
 
 Finally, open Beekeeper Studio 5.3 or newer (or restart the app).
 
+## Models
+
+The models for Anthropic, Google, Z.AI, OpenAI and DeepSeek are listed in
+[`catalog/v1/models.json`](catalog/v1/models.json). The plugin downloads the
+copy on `main` at runtime, so a change to that file reaches users without a
+release. See [`catalog/README.md`](catalog/README.md) before editing it.
+
 ## Deployment
 
 Build the project for production:

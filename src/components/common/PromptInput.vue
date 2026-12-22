@@ -101,7 +101,7 @@ export default defineComponent({
     latestModels(): Model[] {
       const latestModels: Model[] = [];
       for (const provider of this.providers) {
-        // Each provider's models are listed newest first in config.ts
+        // Each provider's models are listed newest first in the model catalog
         const latestModel = provider.models.find((model) => model.enabled);
         if (latestModel) {
           latestModels.push(latestModel);

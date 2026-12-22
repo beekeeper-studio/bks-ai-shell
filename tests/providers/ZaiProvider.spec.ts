@@ -1,8 +1,13 @@
-import { providerConfigs } from "../../src/config";
 import { ZaiProvider } from "../../src/providers/ZaiProvider";
-import { describe, expect, it } from "vitest";
+import { bundledCatalog } from "../../src/stores/modelCatalog";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it } from "vitest";
 
 describe("ZaiProvider", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
   it("creates Z.AI language models through the AI SDK provider", () => {
     const provider = new ZaiProvider({
       apiKey: "test-key",
@@ -14,13 +19,13 @@ describe("ZaiProvider", () => {
     expect(model.modelId).toBe("glm-5.1");
   });
 
-  it("lists the configured Z.AI GLM models", async () => {
+  it("lists the Z.AI GLM models of the catalog", async () => {
     const provider = new ZaiProvider({
       apiKey: "test-key",
     });
 
     await expect(provider.listModels()).resolves.toEqual(
-      providerConfigs.zai.models,
+      bundledCatalog.providers.zai,
     );
   });
 });

@@ -1,5 +1,5 @@
 import type { AvailableProviders, ModelInfo } from "@/config";
-import { providerConfigs } from "@/config";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 import { BaseProvider } from "@/providers/BaseProvider";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
@@ -19,7 +19,6 @@ export class GoogleProvider extends BaseProvider {
   }
 
   async listModels(): Promise<ModelInfo[]> {
-    // @ts-expect-error
-    return providerConfigs.google.models;
+    return useModelCatalogStore().modelsFor("google");
   }
 }

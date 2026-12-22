@@ -13,7 +13,7 @@ import { defineStore } from "pinia";
 import _ from "lodash";
 import { appStorage } from "@beekeeperstudio/plugin";
 import type { AvailableProviders } from "@/config";
-import { disabledModelsByDefault, providerConfigs } from "@/config";
+import { providerConfigs } from "@/config";
 import { useChatStore } from "./chat";
 
 type Model = {
@@ -36,8 +36,15 @@ type Configurable = {
   enableAutoCompact: boolean;
 
   // ==== MODELS ====
-  /** List of disabled models by id. */
+  /** Models the user turned off. */
   disabledModels: { providerId: AvailableProviders; modelId: string }[];
+  /**
+   * Models the user turned on. A model that the catalog marks as deprecated is
+   * off unless it is listed here.
+   */
+  enabledModels: { providerId: AvailableProviders; modelId: string }[];
+  /** Look for a newer model catalog in the background. */
+  updateModelListAutomatically: boolean;
   /** Models that are removed are not shown in the UI and cannot be enabled. */
   removedModels: { providerId: AvailableProviders; modelId: string }[];
   providers_openaiCompat_baseUrl: string;
@@ -97,7 +104,9 @@ const defaultConfiguration: ConfigurationState = {
   providers_openaiCompat_models: [],
   providers_ollama_models: [],
   providers_mock_models: [],
-  disabledModels: disabledModelsByDefault,
+  disabledModels: [],
+  enabledModels: [],
+  updateModelListAutomatically: true,
   removedModels: [],
 };
 
@@ -115,6 +124,21 @@ export const useConfigurationStore = defineStore("configuration", {
   getters: {
     apiKeyExists(): boolean {
       return encryptedConfigKeys.some((key) => this[key].trim() !== "");
+    },
+
+    /** The user's choice wins; without one, a deprecated model is off. */
+    isModelEnabled: (state) => {
+      return (
+        providerId: AvailableProviders,
+        model: { id: string; status?: "active" | "deprecated" },
+      ) => {
+        const isModel = (m: { providerId: string; modelId: string }) =>
+          m.providerId === providerId && m.modelId === model.id;
+        if (state.disabledModels.some(isModel)) {
+          return false;
+        }
+        return model.status !== "deprecated" || state.enabledModels.some(isModel);
+      };
     },
 
     getModelsByProvider: (state) => {
@@ -205,11 +229,16 @@ export const useConfigurationStore = defineStore("configuration", {
     },
 
     async disableModel(providerId: AvailableProviders, modelId: string) {
-      if (
-        this.disabledModels.find(
-          (m) => m.providerId === providerId && m.modelId === modelId,
-        )
-      ) {
+      const isModel = (m: { providerId: string; modelId: string }) =>
+        m.providerId === providerId && m.modelId === modelId;
+      if (this.enabledModels.some(isModel)) {
+        await this.configure(
+          "enabledModels",
+          // clone this to avoid sending Proxy objects to the host
+          _.cloneDeep(this.enabledModels.filter((m) => !isModel(m))),
+        );
+      }
+      if (this.disabledModels.some(isModel)) {
         return;
       }
       // clone this to avoid sending Proxy objects to the host
@@ -245,6 +274,17 @@ export const useConfigurationStore = defineStore("configuration", {
         disabledModels.splice(idx, 1);
       }
       await this.configure("disabledModels", disabledModels);
+
+      // Remember the choice, so it holds if the model is or becomes deprecated.
+      if (
+        !this.enabledModels.some(
+          (m) => m.providerId === providerId && m.modelId === modelId,
+        )
+      ) {
+        const enabledModels = _.cloneDeep(this.enabledModels);
+        enabledModels.push({ providerId, modelId });
+        await this.configure("enabledModels", enabledModels);
+      }
     },
 
     async configureCustomConnectionInstructions(instructions: string) {
