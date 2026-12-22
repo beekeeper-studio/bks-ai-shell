@@ -31,6 +31,20 @@ export const providerConfigs = {
      */
     models: [
       {
+        id: 'claude-opus-5-6',
+        displayName: 'claude-opus-5-6',
+        contextWindow: 1_000_000,
+        temperature: 1,
+        adaptiveThinking: true,
+      },
+      {
+        id: 'claude-sonnet-5-6',
+        displayName: 'claude-sonnet-5-6',
+        contextWindow: 1_000_000,
+        temperature: 1,
+        adaptiveThinking: true,
+      },
+      {
         id: 'claude-fable-5-2',
         displayName: 'claude-fable-5-2',
         contextWindow: 1_000_000,
