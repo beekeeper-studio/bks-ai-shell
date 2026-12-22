@@ -10,6 +10,7 @@ import { providerConfigs } from "@/config";
 import { useConfigurationStore } from "./configuration";
 import { useInternalDataStore } from "./internalData";
 import { useTabState } from "./tabState";
+import { useAgentStore } from "./agent";
 import { createProvider } from "@/providers";
 import _ from "lodash";
 import { ProviderSyncError } from "@/utils/ProviderSyncError";
@@ -165,6 +166,23 @@ export const useChatStore = defineStore("chat", {
           }))
         : [];
 
+      // Listed only once the user turned the provider on: until then there
+      // is nothing to switch on or off, and no API key that would help.
+      const claudeCodeModels = useAgentStore().connected
+        ? providerConfigs.claudeCode.models.map((m) => ({
+            ...m,
+            provider: "claudeCode" as const,
+            providerDisplayName: providerConfigs.claudeCode.displayName,
+            available: true,
+            enabled: !config.disabledModels.some(
+              (disabled) =>
+                m.id === disabled.modelId &&
+                disabled.providerId === "claudeCode",
+            ),
+            removable: false,
+          }))
+        : [];
+
       return [
         {
           id: "openai",
@@ -209,6 +227,11 @@ export const useChatStore = defineStore("chat", {
           id: "mock",
           displayName: providerConfigs.mock.displayName,
           models: mockModels,
+        },
+        {
+          id: "claudeCode",
+          displayName: providerConfigs.claudeCode.displayName,
+          models: claudeCodeModels,
         },
       ];
     },
@@ -322,6 +345,8 @@ export const useChatStore = defineStore("chat", {
       await config.sync();
       await internal.sync();
       await tabState.sync();
+      // Agent models are only offered when the app can run the agent.
+      await useAgentStore().detect();
 
       this.viewContext = markRaw(await getViewContext());
 

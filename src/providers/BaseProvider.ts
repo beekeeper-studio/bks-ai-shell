@@ -102,6 +102,24 @@ export abstract class BaseProvider {
     });
   }
 
+  /** A short title for a conversation. */
+  async generateTitle(options: {
+    modelId: string;
+    /** What the user wrote first. */
+    firstUserText: string;
+    /** The request for a title, with the conversation in it. */
+    prompt: string;
+  }): Promise<string> {
+    const res = await this.generateObject({
+      modelId: options.modelId,
+      schema: z.object({
+        title: z.string().describe("The title of the conversation"),
+      }),
+      prompt: options.prompt,
+    });
+    return res.object.title;
+  }
+
   abstract listModels(): Promise<ModelInfo[]>;
 
   getErrorMessage(error: any) {

@@ -2,7 +2,6 @@ import { Chat } from "@ai-sdk/vue";
 import { computed, type ComputedRef, ref } from "vue";
 import { type ChatStatus, isToolUIPart } from "ai";
 import { useTabState } from "@/stores/tabState";
-import { z } from "zod/v3";
 import { createProvider } from "@/providers";
 import { safeJSONStringify, withoutReasoningParts } from "@/utils";
 import { runQuery } from "@beekeeperstudio/plugin";
@@ -381,22 +380,24 @@ class AIShellChat {
     const model = this.getModelOrThrow();
     let prompt =
       "Name this conversation in less than 30 characters or 6 words. Return JSON only.\n```";
+    let firstUserText = "";
     this.messages.value.forEach((m) => {
       m.parts.forEach((p) => {
         if (p.type === "text") {
           prompt += " " + p.text;
+          if (m.role === "user" && !firstUserText) {
+            firstUserText = p.text;
+          }
         }
       });
     });
     prompt += "\n```";
-    const res = await createProvider(model.provider).generateObject({
+    const title = await createProvider(model.provider).generateTitle({
       modelId: model.id,
-      schema: z.object({
-        title: z.string().describe("The title of the conversation"),
-      }),
+      firstUserText,
       prompt,
     });
-    await useTabState().setTabTitle((res.object as { title: string }).title);
+    await useTabState().setTabTitle(title);
   }
 }
 

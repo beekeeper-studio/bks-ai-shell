@@ -8,6 +8,7 @@ import { ZaiProvider } from "@/providers/ZaiProvider";
 import { useConfigurationStore } from "@/stores/configuration";
 import { OllamaProvider } from "./OllamaProvider";
 import { MockProvider } from "@/providers/MockProvider";
+import { ClaudeCodeProvider } from "@/providers/ClaudeCodeProvider";
 import { parseHeaders } from "@/utils";
 import _ from "lodash";
 
@@ -56,6 +57,8 @@ export function createProvider(id: AvailableProviders)  {
         throw new Error("Mock provider is only available in development mode");
       }
       return new MockProvider();
+    case "claudeCode":
+      return new ClaudeCodeProvider();
     default:
       throw new Error(`Provider ${id} does not exist.`);
   }
