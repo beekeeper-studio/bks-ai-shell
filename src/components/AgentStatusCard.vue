@@ -268,6 +268,11 @@ export default {
     margin: 0;
   }
 
+  .description {
+    font-size: 0.831rem;
+    text-align: left;
+  }
+
   .helper {
     font-size: 0.74375rem;
     color: var(--text-light);
