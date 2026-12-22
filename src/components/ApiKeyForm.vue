@@ -114,6 +114,10 @@
         <template #label>Custom Headers</template>
       </BaseInput>
     </template>
+    <AgentStatusCard
+      v-if="dropdownBased && selectedProvider === 'claudeCode'"
+      @connected="$emit('change')"
+    />
     <template v-if="selectedProvider === 'ollama'">
       <BaseInput v-model="ollamaBaseUrl">
         <template #label>Ollama Base URL</template>
@@ -128,7 +132,9 @@
 <script lang="ts">
 import { mapActions } from "pinia";
 import { useConfigurationStore } from "@/stores/configuration";
+import { useAgentStore } from "@/stores/agent";
 import { type AvailableProviders, providerConfigs } from "@/config";
+import AgentStatusCard from "./AgentStatusCard.vue";
 import BaseInput from "./common/BaseInput.vue";
 import ExternalLink from "./common/ExternalLink.vue";
 
@@ -136,6 +142,7 @@ export default {
   name: "ApiKeyForm",
 
   components: {
+    AgentStatusCard,
     BaseInput,
     ExternalLink,
   },
@@ -169,8 +176,11 @@ export default {
       return providerConfigs;
     },
     dropdownOptions() {
+      // An app that cannot run agents has nothing to offer for this one.
+      const agents = useAgentStore().support !== "unsupported";
       return (Object.keys(providerConfigs) as AvailableProviders[])
         .filter((provider) => provider !== "mock")
+        .filter((provider) => provider !== "claudeCode" || agents)
         .map((provider) => ({
         label: providerConfigs[provider].displayName,
         value: provider,

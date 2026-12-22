@@ -3,8 +3,8 @@
     <h1>Welcome to the AI Shell</h1>
     <p>
       Your AI agent can explore your database and (with your permission) write
-      code to answer your questions. Enter the API key below for your preffered
-      agent to get started.
+      code to answer your questions. Pick a provider below and enter its API
+      key, or use the Claude Code installed on this computer, to get started.
     </p>
     <p>
       <ExternalLink
@@ -23,7 +23,7 @@
         @change="changed = true"
         @change-provider="handleChangeProvider"
       />
-      <ApiInfo v-if="providerChanged" />
+      <ApiInfo v-if="providerChanged && provider !== 'claudeCode'" />
       <div class="actions">
         <button
           class="btn btn-primary continue-btn"
@@ -56,12 +56,14 @@ export default {
     return {
       changed: false,
       providerChanged: false,
+      provider: "" as AvailableProviders | "",
     };
   },
 
   methods: {
     handleChangeProvider(provider: AvailableProviders) {
       this.providerChanged = true;
+      this.provider = provider;
       if (provider === "ollama" || provider === "mock") {
         this.changed = true;
       }

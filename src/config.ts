@@ -508,7 +508,54 @@ export const providerConfigs = {
     ],
     supportsRuntimeModels: false,
   },
+  /**
+   * Not an API. The app runs the Claude Code installed on this computer,
+   * with its own sign-in, and the AI Shell talks to it through the app's
+   * agent bridge (see src/agent). A model id is one of Claude Code's own
+   * model aliases behind a prefix, so that it cannot be mistaken for another
+   * provider's model. No context window, because Claude Code manages its
+   * own, and the temperature is not passed on.
+   */
+  claudeCode: {
+    displayName: "Claude (runs Claude Code)",
+    models: [
+      {
+        id: "claude-code:default",
+        displayName: "Default via Claude Code",
+        contextWindow: undefined,
+        temperature: defaultTemperature,
+      },
+      {
+        id: "claude-code:opus",
+        displayName: "Opus via Claude Code",
+        contextWindow: undefined,
+        temperature: defaultTemperature,
+      },
+      {
+        id: "claude-code:sonnet",
+        displayName: "Sonnet via Claude Code",
+        contextWindow: undefined,
+        temperature: defaultTemperature,
+      },
+      {
+        id: "claude-code:haiku",
+        displayName: "Haiku via Claude Code",
+        contextWindow: undefined,
+        temperature: defaultTemperature,
+      },
+      {
+        id: "claude-code:fable",
+        displayName: "Fable via Claude Code",
+        contextWindow: undefined,
+        temperature: defaultTemperature,
+      },
+    ],
+    supportsRuntimeModels: false,
+  },
 } as const;
+
+/** The agent that the `claudeCode` provider talks to, as the app names it. */
+export const claudeCodeAgentId = "claude-code";
 
 /**
  * Deprecated models are disabled by default. They are still available for use,

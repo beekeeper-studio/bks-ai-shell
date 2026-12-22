@@ -44,6 +44,8 @@ type Configurable = {
   providers_openaiCompat_headers: string;
   providers_ollama_baseUrl: string;
   providers_ollama_headers: string;
+  /** The user chose to use the Claude Code installed on this computer. */
+  providers_claudeCode_enabled: boolean;
 } & {
   // User defined models
   [K in AvailableProviders as `providers_${K}_models`]: Model[];
@@ -97,6 +99,8 @@ const defaultConfiguration: ConfigurationState = {
   providers_openaiCompat_models: [],
   providers_ollama_models: [],
   providers_mock_models: [],
+  providers_claudeCode_models: [],
+  providers_claudeCode_enabled: false,
   disabledModels: disabledModelsByDefault,
   removedModels: [],
 };

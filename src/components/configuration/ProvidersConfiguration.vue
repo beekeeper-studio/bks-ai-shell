@@ -5,6 +5,15 @@
     <api-key-form />
   </form>
 
+  <form
+    v-if="agentSupport !== 'unsupported' && agentSupport !== 'unknown'"
+    @submit.prevent
+    class="config-form"
+  >
+    <h3>{{ claudeCodeName }}</h3>
+    <AgentStatusCard />
+  </form>
+
   <form @submit.prevent class="config-form">
     <h3>OpenAI Compatible</h3>
     <p class="description">Connect to any service using OpenAI's API format.</p>
@@ -79,12 +88,17 @@
 
 <script lang="ts">
 import ApiKeyForm from "@/components/ApiKeyForm.vue";
+import AgentStatusCard from "@/components/AgentStatusCard.vue";
 import ApiInfo from "@/components/configuration/ApiInfo.vue";
 import BaseInput from "@/components/common/BaseInput.vue";
 import ToggleFormArea from "../common/ToggleFormArea.vue";
 import { useConfigurationStore } from "@/stores/configuration";
 import { mapState, mapActions } from "pinia";
-import type { AvailableProvidersWithDynamicModels } from "@/config";
+import {
+  type AvailableProvidersWithDynamicModels,
+  providerConfigs,
+} from "@/config";
+import { useAgentStore } from "@/stores/agent";
 import { useChatStore } from "@/stores/chat";
 import ExternalLink from "../common/ExternalLink.vue";
 
@@ -92,6 +106,7 @@ export default {
   name: "ProvidersConfiguration",
 
   components: {
+    AgentStatusCard,
     ApiKeyForm,
     ApiInfo,
     BaseInput,
@@ -108,6 +123,10 @@ export default {
       "providers_ollama_headers",
     ]),
     ...mapState(useChatStore, ["errors"]),
+    ...mapState(useAgentStore, { agentSupport: "support" }),
+    claudeCodeName() {
+      return providerConfigs.claudeCode.displayName;
+    },
     openAiCompatibleErrors() {
       return this.errors
         .filter(
