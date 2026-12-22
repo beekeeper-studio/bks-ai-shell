@@ -10,8 +10,9 @@ The file is used in two ways:
 2. **Served.** The plugin downloads the copy on the `main` branch at runtime,
    so a model change reaches users without a plugin or app release.
 
-A change to this file on `main` is therefore live for every user within about
-an hour. Review it like a release.
+A change to this file on `main` therefore reaches every user within about an
+hour and a half: up to 20 minutes for the endpoint to serve it, then the
+plugin's next hourly check. Review it like a release.
 
 ## Changing the list
 
@@ -116,16 +117,20 @@ What the endpoint must do:
 - **CORS.** `Access-Control-Allow-Origin: *`. The plugin runs on the
   `plugin://` origin and sends a plain `GET` with only an `Accept` header, so
   there is no preflight request and `OPTIONS` does not need handling.
-- **Revalidation.** Send an `ETag` (or `Last-Modified`) and
-  `Cache-Control: no-cache`, and answer `304 Not Modified` to a matching
-  `If-None-Match`. The plugin fetches with `cache: "no-cache"`, so the
-  browser adds `If-None-Match` itself and an unchanged file is not sent again.
-- **Caching on the server.** Fetch the file from GitHub at most every few
-  minutes and keep the last good copy. If GitHub is unreachable or returns an
-  error, keep serving that copy. A new model then takes a few minutes to go
-  live, which is fine.
-- **Errors.** If there is no copy to serve, answer with a `5xx`. The plugin
-  keeps the list it has and tries again later.
+- **Revalidation.** Send an `ETag` that changes only when the file does, and
+  answer `304 Not Modified` to a matching `If-None-Match`. The plugin fetches
+  with `cache: "no-cache"`, so the browser asks again on every check, whatever
+  `Cache-Control` says, and adds `If-None-Match` itself. An unchanged file is
+  not sent again.
+- **Caching.** The response may be cached for a few minutes. The cloud sends
+  `Cache-Control: max-age=300, public`, like the plugin registry endpoints.
+- **The copy on the server.** Do not call GitHub on each request. Keep a copy
+  of the file and refresh it in the background. The cloud copies it every 10
+  minutes, so with the caches a merged change is served within about 20
+  minutes. If GitHub is unreachable or returns an error, keep serving the
+  last good copy.
+- **Errors.** If there is no copy to serve, answer with a `5xx`, with the
+  CORS header. The plugin keeps the list it has and tries again later.
 - **Size.** The plugin refuses a body larger than 512 KiB.
 
 The URL is set in `src/stores/modelCatalog.ts`. For local work, override it
