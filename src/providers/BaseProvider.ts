@@ -11,7 +11,8 @@ import type {
   AvailableProviders,
   ModelInfo,
 } from "@/config";
-import { defaultTemperature, providerConfigs } from "@/config";
+import { defaultTemperature } from "@/config";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 import type { UIMessage } from "@/types";
 import { z } from "zod/v3";
 import {
@@ -47,9 +48,10 @@ export abstract class BaseProvider {
   async stream(options: StreamOptions) {
     const isCompactPrompt =
       options.messages[options.messages.length - 1]?.metadata?.isCompactPrompt;
-    const config = providerConfigs[this.providerId]
-      .models
-      .find((m) => m.id === options.modelId);
+    const config = useModelCatalogStore().find(
+      this.providerId,
+      options.modelId,
+    );
     const result = streamText({
       model: this.getModel(options.modelId),
       messages: await this.convertToModelMessages(options.messages),

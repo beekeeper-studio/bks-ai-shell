@@ -1,18 +1,20 @@
 import { defineStore } from "pinia";
 import { markRaw, type Raw } from "vue";
 import type {
-  AvailableModels,
   AvailableProviders,
   AvailableProvidersWithDynamicModels,
   ModelInfo,
 } from "@/config";
 import { providerConfigs } from "@/config";
+import type { CatalogProviderId } from "@/modelCatalog/schema";
 import { useConfigurationStore } from "./configuration";
 import { useInternalDataStore } from "./internalData";
+import { useModelCatalogStore } from "./modelCatalog";
 import { useTabState } from "./tabState";
 import { createProvider } from "@/providers";
 import _ from "lodash";
 import { ProviderSyncError } from "@/utils/ProviderSyncError";
+import { matchModel } from "@/utils";
 import {
   type ConnectionInfo,
   getAppVersion,
@@ -26,7 +28,10 @@ import type { Entity } from "@beekeeperstudio/ui-kit";
 import gt from "semver/functions/gt";
 import { getDefaultInstructions } from "@/instructions";
 
-export type Model = (AvailableModels | ModelInfo) & {
+/** How often an open tab looks for a newer model catalog. */
+const MODEL_CATALOG_POLL_MS = 10 * 60 * 1000;
+
+export type Model = ModelInfo & {
   provider: AvailableProviders;
   providerDisplayName: (typeof providerConfigs)[AvailableProviders]["displayName"];
   enabled: boolean;
@@ -74,71 +79,34 @@ export const useChatStore = defineStore("chat", {
   getters: {
     providers(): ModelProvider[] {
       const config = useConfigurationStore();
-      const openaiModels = providerConfigs.openai.models.map((m) => ({
-        ...m,
-        provider: "openai" as const,
-        providerDisplayName: providerConfigs.openai.displayName,
-        available: !!config["providers.openai.apiKey"],
-        enabled:
-          !!config["providers.openai.apiKey"] &&
-          !config.disabledModels.some(
-            (disabled) =>
-              m.id === disabled.modelId && disabled.providerId === "openai",
-          ),
-        removable: false,
-      }));
-      const anthropicModels = providerConfigs.anthropic.models.map((m) => ({
-        ...m,
-        provider: "anthropic" as const,
-        providerDisplayName: providerConfigs.anthropic.displayName,
-        available: !!config["providers.anthropic.apiKey"],
-        enabled:
-          !!config["providers.anthropic.apiKey"] &&
-          !config.disabledModels.some(
-            (disabled) =>
-              m.id === disabled.modelId && disabled.providerId === "anthropic",
-          ),
-        removable: false,
-      }));
-      const googleModels = providerConfigs.google.models.map((m) => ({
-        ...m,
-        provider: "google" as const,
-        providerDisplayName: providerConfigs.google.displayName,
-        available: !!config["providers.google.apiKey"],
-        enabled:
-          !!config["providers.google.apiKey"] &&
-          !config.disabledModels.some(
-            (disabled) =>
-              m.id === disabled.modelId && disabled.providerId === "google",
-        ),
-        removable: false,
-      }));
-      const deepseekModels = providerConfigs.deepseek.models.map((m) => ({
-        ...m,
-        provider: "deepseek" as const,
-        providerDisplayName: providerConfigs.deepseek.displayName,
-        available: !!config["providers.deepseek.apiKey"],
-        enabled:
-          !!config["providers.deepseek.apiKey"] &&
-          !config.disabledModels.some(
-            (disabled) =>
-              m.id === disabled.modelId && disabled.providerId === "deepseek",
-          ),
-        removable: false,
-      }));
-      const zaiModels = providerConfigs.zai.models.map((m) => ({
-        ...m,
-        provider: "zai" as const,
-        providerDisplayName: providerConfigs.zai.displayName,
-        available: !!config["providers.zai.apiKey"],
-        enabled:
-          !!config["providers.zai.apiKey"] &&
-          !config.disabledModels.some(
-            (disabled) =>
-              m.id === disabled.modelId && disabled.providerId === "zai",
-          ),
-        removable: false,
-      }));
+      const catalog = useModelCatalogStore();
+      /** The models of an API key provider, which come from the catalog. */
+      const catalogModels = (provider: CatalogProviderId, apiKey: string) =>
+        catalog.modelsFor(provider).map((m) => ({
+          ...m,
+          provider,
+          providerDisplayName: providerConfigs[provider].displayName,
+          available: !!apiKey,
+          enabled: !!apiKey && config.isModelEnabled(provider, m),
+          removable: false,
+        }));
+      const openaiModels = catalogModels(
+        "openai",
+        config["providers.openai.apiKey"],
+      );
+      const anthropicModels = catalogModels(
+        "anthropic",
+        config["providers.anthropic.apiKey"],
+      );
+      const googleModels = catalogModels(
+        "google",
+        config["providers.google.apiKey"],
+      );
+      const deepseekModels = catalogModels(
+        "deepseek",
+        config["providers.deepseek.apiKey"],
+      );
+      const zaiModels = catalogModels("zai", config["providers.zai.apiKey"]);
       const userDefinedModels = config.models.map((m) => ({
         ...m,
         provider: m.providerId,
@@ -322,6 +290,7 @@ export const useChatStore = defineStore("chat", {
       await config.sync();
       await internal.sync();
       await tabState.sync();
+      await useModelCatalogStore().load();
 
       this.viewContext = markRaw(await getViewContext());
 
@@ -333,6 +302,12 @@ export const useChatStore = defineStore("chat", {
 
       internal.lastUsedModelId = this.model?.id;
 
+      this.refreshModelCatalog().catch(log.error);
+      // A tab can stay open for days, so keep looking. Most runs only read
+      // what is saved: the server is asked at most once per check interval.
+      setInterval(() => {
+        this.refreshModelCatalog().catch(log.error);
+      }, MODEL_CATALOG_POLL_MS);
       this.syncProvider("openaiCompat");
       this.syncProvider("ollama");
       getDefaultInstructions()
@@ -359,6 +334,24 @@ export const useChatStore = defineStore("chat", {
           this.connectionInfo = info;
         })
         .catch(log.error);
+    },
+    /**
+     * Look for a newer model catalog. With `force`, the check runs now and a
+     * failure is thrown; otherwise it follows the user's setting and stays quiet.
+     *
+     * @returns true if the list of models changed
+     */
+    async refreshModelCatalog(options?: { force?: boolean }) {
+      const changed = await useModelCatalogStore().refresh(options);
+      if (changed) {
+        // Keep the selection, with the model's new details. A model that is no
+        // longer in the catalog gives way to the first enabled one.
+        const selected = this.model;
+        this.model = ((selected &&
+          this.models.find((m) => matchModel(m, selected))) ||
+          this.models.find((m) => m.enabled)) as Model | undefined;
+      }
+      return changed;
     },
     /** List the models for a provider and store them in the internal data store. */
     async syncProvider(provider: AvailableProvidersWithDynamicModels) {

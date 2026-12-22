@@ -1,8 +1,13 @@
 import { AnthropicProvider } from "../../src/providers/AnthropicProvider";
-import { providerConfigs } from "../../src/config";
-import { describe, expect, it } from "vitest";
+import { bundledCatalog } from "../../src/stores/modelCatalog";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it } from "vitest";
 
 describe("AnthropicProvider", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
   it("creates Anthropic language models through the AI SDK provider", () => {
     const provider = new AnthropicProvider({ apiKey: "test-key" });
 
@@ -57,11 +62,11 @@ describe("AnthropicProvider", () => {
     expect(provider.getProviderOptions("claude-from-the-future")).toBeUndefined();
   });
 
-  it("lists the configured Anthropic models", async () => {
+  it("lists the Anthropic models of the catalog", async () => {
     const provider = new AnthropicProvider({ apiKey: "test-key" });
 
     await expect(provider.listModels()).resolves.toEqual(
-      providerConfigs.anthropic.models,
+      bundledCatalog.providers.anthropic,
     );
   });
 });

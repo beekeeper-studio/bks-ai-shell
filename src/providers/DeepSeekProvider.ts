@@ -1,5 +1,5 @@
 import type { AvailableProviders, ModelInfo } from "@/config";
-import { providerConfigs } from "@/config";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 import { BaseProvider } from "@/providers/BaseProvider";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 
@@ -19,7 +19,6 @@ export class DeepSeekProvider extends BaseProvider {
   }
 
   async listModels(): Promise<ModelInfo[]> {
-    // @ts-expect-error
-    return providerConfigs.deepseek.models;
+    return useModelCatalogStore().modelsFor("deepseek");
   }
 }

@@ -25,7 +25,23 @@
           <span class="material-symbols-outlined">refresh</span>
           Refresh models
         </button>
+        <button
+          @click="checkForNewModels"
+          v-show="!supportsRuntimeModels"
+          class="btn btn-flat"
+          :disabled="checkingModelCatalog"
+        >
+          <span class="material-symbols-outlined">refresh</span>
+          Check for new models
+        </button>
       </div>
+      <p
+        v-show="!supportsRuntimeModels"
+        class="model-catalog-status"
+        role="status"
+      >
+        {{ modelCatalogStatus }}
+      </p>
     </div>
     <template v-if="filterByProvider === 'openaiCompat'">
       <div
@@ -109,6 +125,7 @@ import Switch from "@/components/common/Switch.vue";
 import { type Model, useChatStore } from "@/stores/chat";
 import { mapActions, mapState, mapWritableState } from "pinia";
 import { useConfigurationStore } from "@/stores/configuration";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 import _ from "lodash";
 import { matchModel, providerSupportsRuntimeModels } from "@/utils";
 import BaseInput from "../common/BaseInput.vue";
@@ -130,6 +147,8 @@ export default {
       filter: "",
       filterByProvider: "all" as "all" | AvailableProviders,
       syncingProviders: [] as AvailableProvidersWithDynamicModels[],
+      /** The result of the last "Check for new models". */
+      modelCatalogMessage: "",
     };
   },
 
@@ -137,6 +156,22 @@ export default {
     ...mapState(useChatStore, ["models", "errors"]),
     ...mapWritableState(useChatStore, ["model"]),
     ...mapState(useConfigurationStore, ["disabledModels"]),
+    ...mapState(useModelCatalogStore, {
+      checkingModelCatalog: "checking",
+      modelCatalogUpdatedAt: "updatedAt",
+    }),
+    modelCatalogStatus() {
+      if (this.checkingModelCatalog) {
+        return "Checking...";
+      }
+      if (this.modelCatalogMessage) {
+        return this.modelCatalogMessage;
+      }
+      const date = new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+      }).format(this.modelCatalogUpdatedAt);
+      return `Model list from ${date}`;
+    },
     sortedModels() {
       // Enabled models first
       return this.models.sort((a, b) => {
@@ -208,7 +243,7 @@ export default {
   },
 
   methods: {
-    ...mapActions(useChatStore, ["syncProvider"]),
+    ...mapActions(useChatStore, ["syncProvider", "refreshModelCatalog"]),
     ...mapActions(useConfigurationStore, [
       "configure",
       "removeModel",
@@ -238,6 +273,18 @@ export default {
         popover.show(event);
       });
     },
+    async checkForNewModels() {
+      this.modelCatalogMessage = "";
+      try {
+        const changed = await this.refreshModelCatalog({ force: true });
+        this.modelCatalogMessage = changed
+          ? "Model list updated"
+          : "Model list is up to date";
+      } catch (e) {
+        console.warn("Failed to update the model catalog", e);
+        this.modelCatalogMessage = "Model list could not be updated";
+      }
+    },
     refreshModels() {
       const filterByProvider = this.filterByProvider;
       if (providerSupportsRuntimeModels(filterByProvider)) {
@@ -265,6 +312,17 @@ export default {
 
 .models-sub-header {
   display: flex;
+}
+
+.models-sub-header .btn {
+  white-space: nowrap;
+}
+
+.model-catalog-status {
+  margin: 0.4rem 0 0;
+  padding-inline: 0.5rem;
+  font-size: 0.831rem;
+  color: var(--text);
 }
 
 .filter-by-provider {

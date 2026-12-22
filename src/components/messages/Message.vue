@@ -107,6 +107,7 @@ import { isEmptyUIMessage } from "@/utils";
 import type { UIMessage } from "@/types";
 import Popover from "primevue/popover";
 import { providerConfigs } from "@/config";
+import { useModelCatalogStore } from "@/stores/modelCatalog";
 
 type PopoverInstance = InstanceType<typeof Popover>;
 
@@ -172,7 +173,9 @@ export default {
 
       const provider = providerObj?.displayName ?? "-";
       const model =
-        providerObj?.models.find((m) => m.id === modelId)?.displayName ??
+        (providerId && modelId
+          ? useModelCatalogStore().find(providerId, modelId)?.displayName
+          : undefined) ??
         modelId ??
         "-";
       const totalTokens =

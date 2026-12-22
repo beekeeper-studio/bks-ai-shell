@@ -28,6 +28,19 @@
       the context limit.
     </template>
   </BaseInput>
+  <BaseInput
+    type="switch"
+    :model-value="updateModelListAutomatically"
+    @click="
+      configure('updateModelListAutomatically', !updateModelListAutomatically)
+    "
+  >
+    <template #label>Update the model list automatically</template>
+    <template #helper>
+      When enabled, new models appear without updating the app. The list is
+      downloaded from beekeeperstudio.io, at most once an hour.
+    </template>
+  </BaseInput>
 
   <hr />
 
@@ -85,6 +98,7 @@ export default {
       "customInstructions",
       "allowExecutionOfReadOnlyQueries",
       "enableAutoCompact",
+      "updateModelListAutomatically",
     ]),
     ...mapGetters(useConfigurationStore, ["currentConnectionInstructions"]),
   },
